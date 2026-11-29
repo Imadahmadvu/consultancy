@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +10,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
+
 <body>
 
     <div class="register-container">
@@ -48,7 +49,7 @@
                 <p>Please fill in your details to register.</p>
             </div>
 
-            <form id="Register-form"  method="post">
+            <form id="Register-form" method="post">
 
                 <div class="form-group">
                     <label>Full Name</label>
@@ -123,65 +124,66 @@
         </div>
 
     </div>
-<script>
-  const registerForm = document.getElementById("Register-form");
-  const registerBtn = registerForm.querySelector(".register-btn");
+    <script>
+        const registerForm = document.getElementById("Register-form");
+        const registerBtn = registerForm.querySelector(".register-btn");
 
-  registerForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
+        registerForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
 
-    const inputs = registerForm.querySelectorAll("input");
-    const selects = registerForm.querySelectorAll("select");
+            const inputs = registerForm.querySelectorAll("input");
+            const selects = registerForm.querySelectorAll("select");
 
-    const fullName = inputs[0].value.trim();
-    const email = inputs[1].value.trim();
-    const phone = inputs[2].value.trim();
-    const password = inputs[3].value;
-    const confirmPassword = inputs[4].value;
+            const fullName = inputs[0].value.trim();
+            const email = inputs[1].value.trim();
+            const phone = inputs[2].value.trim();
+            const password = inputs[3].value;
+            const confirmPassword = inputs[4].value;
 
-    const country = selects[0].value.trim();
-    const studyInterest = selects[1].value.trim();
+            const country = selects[0].value.trim();
+            const studyInterest = selects[1].value.trim();
 
-    if (password !== confirmPassword) {
-      alert("Password aur Confirm Password match nahi kar rahe!");
-      return;
-    }
+            if (password !== confirmPassword) {
+                alert("Password aur Confirm Password match nahi kar rahe!");
+                return;
+            }
 
-    registerBtn.disabled = true;
-    const originalText = registerBtn.textContent;
-    registerBtn.textContent = "Creating Account...";
+            registerBtn.disabled = true;
+            const originalText = registerBtn.textContent;
+            registerBtn.textContent = "Creating Account...";
 
-    try {
-      const response = await fetch("/api/auth/Register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullName,
-          email,
-          phone,
-          password,
-          country,
-          studyInterest
-        })
-      });
+            try {
+                const response = await fetch("/api/auth/Register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        fullName,
+                        email,
+                        phone,
+                        password,
+                        country,
+                        studyInterest
+                    })
+                });
 
-      const result = await response.json();
+                const result = await response.json();
 
-      if (response.ok) {
-        alert(result.message || "Account created successfully!");
-        registerForm.reset();
-        window.location.href = "login.html";
-      } else {
-        alert(result.message || "Registration failed.");
-      }
-    } catch (error) {
-      console.error("Error:", error);
-      alert("Backend server (http://localhost:5000) se rabta nahi ho saka.");
-    } finally {
-      registerBtn.disabled = false;
-      registerBtn.textContent = originalText;
-    }
-  });
-</script>
+                if (response.ok) {
+                    alert(result.message || "Account created successfully!");
+                    registerForm.reset();
+                    window.location.href = "login.html";
+                } else {
+                    alert(result.message || "Registration failed.");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Backend server (http://localhost:5000) se rabta nahi ho saka.");
+            } finally {
+                registerBtn.disabled = false;
+                registerBtn.textContent = originalText;
+            }
+        });
+    </script>
 </body>
+
 </html>
