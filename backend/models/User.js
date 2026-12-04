@@ -7,7 +7,8 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, required: true, trim: true },
     password: { type: String, required: true },
     country: { type: String, default: '' },
-    studyInterest: { type: String, default: '' }
+    studyInterest: { type: String, default: '' },
+    profilePhoto: { type: String, default: '' }
   },
   { timestamps: true }
 );

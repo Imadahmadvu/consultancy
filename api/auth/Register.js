@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
 
   try {
     await connectDB();
-    const { fullName, email, phone, password, country, studyInterest } = req.body || {};
+    const { fullName, email, phone, password, country, studyInterest, profilePhoto } = req.body || {};
 
     if (!fullName || !email || !phone || !password) {
       return res.status(400).json({ message: 'Full name, email, phone, and password are required.' });
@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
     const normalizedEmail = email.toLowerCase().trim();
     const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
-      return res.status(409).json({ message: 'Is email se account pehle se maujood hai.' });
+      return res.status(409).json({ message: 'This Email Is Already In Use' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -32,7 +32,8 @@ module.exports = async (req, res) => {
       phone: phone.trim(),
       password: hashedPassword,
       country: country || '',
-      studyInterest: studyInterest || ''
+      studyInterest: studyInterest || '',
+      profilePhoto: profilePhoto || ''
     });
 
     return res.status(201).json({

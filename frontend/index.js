@@ -57,15 +57,22 @@ function renderAuthNavbar() {
   try {
     user = savedUserRaw ? JSON.parse(savedUserRaw) : null;
   } catch (err) {
-    console.error("Invalid user session in localStorage:", err);
     localStorage.removeItem("educonsult_user");
   }
 
   if (user && (user.fullName || user.email)) {
     const displayName = user.fullName || user.email;
+    const initial = displayName.charAt(0).toUpperCase();
+
+    const avatarHtml = user.profilePhoto
+      ? `<img src="${user.profilePhoto}" alt="${displayName}" style="width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid #2563eb;">`
+      : `<span style="width:34px; height:34px; border-radius:50%; background:#2563eb; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:14px;">${initial}</span>`;
 
     authNav.innerHTML = `
-      <span class="nav-user">Hi, ${displayName}</span>
+      <a href="profile.html" style="display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:inherit; font-weight:600;">
+        ${avatarHtml}
+        <span>Hi, ${displayName}</span>
+      </a>
       <button type="button" id="logoutBtn" class="login-btn">Logout</button>
     `;
 
@@ -73,7 +80,7 @@ function renderAuthNavbar() {
     if (logoutBtn) {
       logoutBtn.addEventListener("click", () => {
         localStorage.removeItem("educonsult_user");
-        window.location.reload();
+        window.location.href = "index.html";
       });
     }
   } else {
@@ -83,9 +90,3 @@ function renderAuthNavbar() {
     `;
   }
 }
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", renderAuthNavbar);
-} else {
-  renderAuthNavbar();
-};

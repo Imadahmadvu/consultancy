@@ -6,18 +6,26 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
 
   try {
     await connectDB();
 
     if (req.method === 'GET') {
-      const inquiries = await Inquiry.find().sort({ createdAt: -1 });
+      const filter = {};
+      if (req.query && req.query.email) {
+        filter.email = req.query.email.trim();
+      }
+      
+      const inquiries = await Inquiry.find(filter).sort({ createdAt: -1 });
       return res.status(200).json({ count: inquiries.length, data: inquiries });
     }
 
     if (req.method === 'POST') {
       const { name, email, phone, topic, message } = req.body || {};
+
       if (!name || !email || !phone || !message) {
         return res.status(400).json({ message: 'Please fill all required fields.' });
       }

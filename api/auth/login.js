@@ -35,7 +35,8 @@ module.exports = async (req, res) => {
         fullName: user.fullName,
         email: user.email,
         country: user.country,
-        studyInterest: user.studyInterest
+        studyInterest: user.studyInterest,
+        profilePhoto: user.profilePhoto || ''
       }
     });
   } catch (error) {
