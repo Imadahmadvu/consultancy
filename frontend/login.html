@@ -118,6 +118,13 @@ if (loginForm) {
     }
   });
 };
+const rawText = await response.text();
+let result = {};
+try {
+  result = rawText ? JSON.parse(rawText) : {};
+} catch {
+  result = { message: rawText || 'Server error occurred.' };
+}
 </script>
 </body>
 </html>
