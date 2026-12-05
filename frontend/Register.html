@@ -130,100 +130,106 @@
 
     </div>
     <script>
-        const registerForm = document.getElementById("Register-form");
-        const registerBtn = registerForm.querySelector(".register-btn");
+  let compressedPhotoBase64 = "";
+  const photoInput = document.getElementById("profilePhotoInput");
+  const photoPreview = document.getElementById("photoPreview");
 
-        registerForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
+  if (photoInput) {
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) {
+        compressedPhotoBase64 = "";
+        if (photoPreview) photoPreview.style.display = "none";
+        return;
+      }
 
-            const inputs = registerForm.querySelectorAll("input");
-            const selects = registerForm.querySelectorAll("select");
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 150;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, size, size);
+          compressedPhotoBase64 = canvas.toDataURL("image/jpeg", 0.8);
 
-            const fullName = inputs[0].value.trim();
-            const email = inputs[1].value.trim();
-            const phone = inputs[2].value.trim();
-            const password = inputs[3].value;
-            const confirmPassword = inputs[4].value;
+          if (photoPreview) {
+            photoPreview.src = compressedPhotoBase64;
+            photoPreview.style.display = "block";
+          }
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
-            const country = selects[0].value.trim();
-            const studyInterest = selects[1].value.trim();
+  const registerForm = document.getElementById("Register-form");
+  const registerBtn = registerForm.querySelector(".register-btn");
 
-            if (password !== confirmPassword) {
-                alert("Password aur Confirm Password match nahi kar rahe!");
-                return;
-            }
+  registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-            registerBtn.disabled = true;
-            const originalText = registerBtn.textContent;
-            registerBtn.textContent = "Creating Account...";
+    const textAndPassInputs = Array.from(registerForm.querySelectorAll("input")).filter(
+      (inp) => inp.type !== "file" && inp.type !== "checkbox"
+    );
+    const selects = registerForm.querySelectorAll("select");
 
-            try {
-                const response = await fetch("/api/auth/Register", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        fullName,
-                        email,
-                        phone,
-                        password,
-                        country,
-                        studyInterest
-                    })
-                });
+    const fullName = textAndPassInputs[0].value.trim();
+    const email = textAndPassInputs[1].value.trim();
+    const phone = textAndPassInputs[2].value.trim();
+    const password = textAndPassInputs[3].value;
+    const confirmPassword = textAndPassInputs[4].value;
 
-                const result = await response.json();
+    const country = selects[0].value.trim();
+    const studyInterest = selects[1].value.trim();
 
-                if (response.ok) {
-                    alert(result.message || "Account created successfully!");
-                    registerForm.reset();
-                    window.location.href = "login.html";
-                } else {
-                    alert(result.message || "Registration failed.");
-                }
-            } catch (error) {
-                console.error("Error:", error);
-                alert("Backend server (http://localhost:5000) se rabta nahi ho saka.");
-            } finally {
-                registerBtn.disabled = false;
-                registerBtn.textContent = originalText;
-            }
-        });
-        let compressedPhotoBase64 = "";
-const photoInput = document.getElementById("profilePhotoInput");
-const photoPreview = document.getElementById("photoPreview");
-
-if (photoInput) {
-  photoInput.addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) {
-      compressedPhotoBase64 = "";
-      if (photoPreview) photoPreview.style.display = "none";
+    if (password !== confirmPassword) {
+      alert("Password aur Confirm Password match nahi kar rahe!");
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const size = 150;
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, size, size);
-        compressedPhotoBase64 = canvas.toDataURL("image/jpeg", 0.8);
+    registerBtn.disabled = true;
+    const originalText = registerBtn.textContent;
+    registerBtn.textContent = "Creating Account...";
 
-        if (photoPreview) {
-          photoPreview.src = compressedPhotoBase64;
-          photoPreview.style.display = "block";
-        }
-      };
-      img.src = event.target.result;
-    };
-    reader.readAsDataURL(file);
+    try {
+      const response = await fetch("/api/auth/Register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName,
+          email,
+          phone,
+          password,
+          country,
+          studyInterest,
+          profilePhoto: compressedPhotoBase64
+        })
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert(result.message || "Account created successfully!");
+        registerForm.reset();
+        compressedPhotoBase64 = "";
+        if (photoPreview) photoPreview.style.display = "none";
+        window.location.href = "login.html";
+      } else {
+        alert(result.message || "Registration failed.");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Backend server (http://localhost:5000) se rabta nahi ho saka.");
+    } finally {
+      registerBtn.disabled = false;
+      registerBtn.textContent = originalText;
+    }
   });
-}
-    </script>
+</script>
 </body>
 
 </html>
