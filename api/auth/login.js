@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const connectDB = require('../_db');
-const User = require('../../Backend/models/User');
+const User = require('../../backend/models/User');
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');

@@ -1,5 +1,5 @@
 const connectDB = require('./_db');
-const Inquiry = require('../Backend/models/Inquiry');
+const Inquiry = require('../backend/models/Inquiry');
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
