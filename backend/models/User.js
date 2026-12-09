@@ -8,7 +8,8 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true },
     country: { type: String, default: '' },
     studyInterest: { type: String, default: '' },
-    profilePhoto: { type: String, default: '' }
+    profilePhoto: { type: String, default: '' },
+    role: { type: String, enum: ['student', 'admin'], default: 'student' }
   },
   { timestamps: true }
 );

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard - EduConsult</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f1f5f9; color: #0f172a; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 260px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .brand { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      transition: 0.2s;
+    }
+    .nav-btn:hover { background: #1e293b; color: #fff; }
+    .nav-btn.active { background: #2563eb; color: #fff; }
+    .main { flex: 1; padding: 28px; max-width: 1050px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05); margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-family: inherit;
+    }
+    .btn { padding: 10px 18px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; }
+    .doc-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; background: #f8fafc; }
+    .status-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #dbeafe; color: #1d4ed8; }
+    .msg { margin-top: 12px; font-size: 14px; font-weight: 600; }
+    .hidden { display: none; }
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <div class="brand"><i class="fa-solid fa-graduation-cap"></i> EduConsult</div>
+        <button type="button" class="nav-btn active" data-tab="info"><i class="fa-solid fa-user"></i> Student Information</button>
+        <button type="button" class="nav-btn" data-tab="application"><i class="fa-solid fa-file-pen"></i> Application</button>
+        <button type="button" class="nav-btn" data-tab="documents"><i class="fa-solid fa-folder-open"></i> Documents</button>
+        <button type="button" class="nav-btn" data-tab="review"><i class="fa-solid fa-clipboard-check"></i> Review Page</button>
+      </div>
+      <div>
+        <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home Page</a>
+        <button type="button" id="logoutBtn" class="nav-btn" style="color:#fca5a5;"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1 id="pageHeading" style="font-size:24px;">Student Information</h1>
+          <p id="statusLine" style="color:#64748b; font-size:14px; margin-top:4px;"></p>
+        </div>
+        <span class="status-badge" id="appStatusBadge">Draft</span>
+      </div>
+
+      <!-- 1. Student Information -->
+      <section class="card tab-panel" id="tab-info">
+        <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">
+          <div class="avatar" id="dashAvatar"></div>
+          <div>
+            <h2 id="infoName"></h2>
+            <p id="infoEmail" style="color:#64748b;"></p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div><strong>Phone:</strong> <span id="infoPhone"></span></div>
+          <div><strong>Preferred Country:</strong> <span id="infoCountry"></span></div>
+          <div><strong>Study Interest:</strong> <span id="infoInterest"></span></div>
+          <div><strong>Account Role:</strong> <span id="infoRole"></span></div>
+        </div>
+      </section>
+
+      <!-- 2. Application -->
+      <section class="card tab-panel hidden" id="tab-application">
+        <h2 style="margin-bottom:16px;">Application Form</h2>
+        <form id="appForm">
+          <div class="grid-2">
+            <div class="field">
+              <label>Target Country *</label>
+              <input type="text" id="targetCountry" placeholder="e.g. UK, Canada, Germany" required />
+            </div>
+            <div class="field">
+              <label>Program Level *</label>
+              <select id="programLevel" required>
+                <option value="">Select Level</option>
+                <option value="Bachelor">Bachelor</option>
+                <option value="Master">Master</option>
+                <option value="PhD">PhD</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Course / Degree Title *</label>
+              <input type="text" id="courseTitle" placeholder="e.g. MSc Data Science" required />
+            </div>
+            <div class="field">
+              <label>Intake Term</label>
+              <input type="text" id="intakeTerm" placeholder="e.g. Fall 2027" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Personal Statement / Notes</label>
+            <textarea id="personalStatement" rows="4" placeholder="Write a brief summary of your academic background and goals..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Application Draft</button>
+          <p class="msg" id="appMsg"></p>
+        </form>
+      </section>
+
+      <!-- 3. Documents -->
+      <section class="card tab-panel hidden" id="tab-documents">
+        <h2 style="margin-bottom:16px;">Upload Documents</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>Document Type</label>
+            <select id="docType">
+              <option value="Passport">Passport</option>
+              <option value="Academic Transcripts">Academic Transcripts</option>
+              <option value="Degree / Certificate">Degree / Certificate</option>
+              <option value="English Test (IELTS/PTE)">English Test (IELTS/PTE)</option>
+              <option value="CV / SOP">CV / SOP</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Select File (PDF or Image, max ~1.5MB recommended)</label>
+            <input type="file" id="docFileInput" accept=".pdf,image/*" />
+          </div>
+        </div>
+        <div id="docList" style="margin-top:12px;"></div>
+      </section>
+
+      <!-- 4. Review Page -->
+      <section class="card tab-panel hidden" id="tab-review">
+        <h2 style="margin-bottom:16px;">Application Review & Final Submission</h2>
+        <div id="reviewSummary" style="line-height:1.7; margin-bottom:18px;"></div>
+        <div id="adminFeedbackBox" style="margin-bottom:16px;"></div>
+        <button type="button" id="finalSubmitBtn" class="btn btn-success"><i class="fa-solid fa-paper-plane"></i> Submit Complete Application</button>
+        <p class="msg" id="reviewMsg"></p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const rawUser = localStorage.getItem("educonsult_user");
+    let user = null;
+    try { user = rawUser ? JSON.parse(rawUser) : null; } catch {}
+
+    if (!user || !user.email) {
+      window.location.href = "login.html";
+    }
+
+    let appState = {
+      userEmail: user.email,
+      studentName: user.fullName || user.email.split("@")[0],
+      phone: user.phone || "",
+      targetCountry: user.country || "",
+      programLevel: "",
+      courseTitle: "",
+      intakeTerm: "",
+      personalStatement: "",
+      documents: [],
+      status: "Draft",
+      adminNote: ""
+    };
+
+    const titles = {
+      info: "Student Information",
+      application: "Application",
+      documents: "Documents",
+      review: "Review Page"
+    };
+
+    document.querySelectorAll(".nav-btn[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+        document.getElementById(`tab-${tab}`).classList.remove("hidden");
+        document.getElementById("pageHeading").textContent = titles[tab];
+        if (tab === "review") renderReview();
+      });
+    });
+
+    function renderStudentInfo() {
+      const name = user.fullName || user.email.split("@")[0];
+      const avatarEl = document.getElementById("dashAvatar");
+      if (user.profilePhoto) {
+        avatarEl.innerHTML = `<img src="${user.profilePhoto}" alt="${name}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+      } else {
+        avatarEl.textContent = name.charAt(0).toUpperCase();
+      }
+      document.getElementById("infoName").textContent = name;
+      document.getElementById("infoEmail").textContent = user.email;
+      document.getElementById("infoPhone").textContent = user.phone || "Not provided";
+      document.getElementById("infoCountry").textContent = user.country || "Not selected";
+      document.getElementById("infoInterest").textContent = user.studyInterest || "Not selected";
+      document.getElementById("infoRole").textContent = user.role || "student";
+      document.getElementById("statusLine").textContent = `Logged in as ${user.email}`;
+    }
+
+    function fillApplicationForm() {
+      document.getElementById("targetCountry").value = appState.targetCountry || "";
+      document.getElementById("programLevel").value = appState.programLevel || "";
+      document.getElementById("courseTitle").value = appState.courseTitle || "";
+      document.getElementById("intakeTerm").value = appState.intakeTerm || "";
+      document.getElementById("personalStatement").value = appState.personalStatement || "";
+      document.getElementById("appStatusBadge").textContent = appState.status || "Draft";
+    }
+
+    function renderDocuments() {
+      const docList = document.getElementById("docList");
+      if (!appState.documents.length) {
+        docList.innerHTML = `<p style="color:#64748b;">No documents attached yet.</p>`;
+        return;
+      }
+      docList.innerHTML = appState.documents
+        .map((doc, idx) => `
+          <div class="doc-item">
+            <div><strong>${doc.docType}:</strong> <span>${doc.fileName}</span></div>
+            <button type="button" class="btn btn-danger" onclick="removeDoc(${idx})">Remove</button>
+          </div>
+        `)
+        .join("");
+    }
+
+    window.removeDoc = function (idx) {
+      appState.documents.splice(idx, 1);
+      renderDocuments();
+    };
+
+    document.getElementById("docFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 1800000) {
+        alert("Please select a file smaller than 1.8 MB.");
+        e.target.value = "";
+        return;
+      }
+      const docType = document.getElementById("docType").value;
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.documents.push({
+          docType,
+          fileName: file.name,
+          fileData: reader.result
+        });
+        e.target.value = "";
+        renderDocuments();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function collectFormData() {
+      appState.targetCountry = document.getElementById("targetCountry").value.trim();
+      appState.programLevel = document.getElementById("programLevel").value.trim();
+      appState.courseTitle = document.getElementById("courseTitle").value.trim();
+      appState.intakeTerm = document.getElementById("intakeTerm").value.trim();
+      appState.personalStatement = document.getElementById("personalStatement").value.trim();
+    }
+
+    async function saveApplication(nextStatus) {
+      collectFormData();
+      const payload = {
+        ...appState,
+        userEmail: user.email,
+        studentName: user.fullName || user.email.split("@")[0],
+        phone: user.phone || "",
+        status: nextStatus
+      };
+      const res = await fetch("/api/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to save application.");
+      appState = { ...appState, ...data.data };
+      document.getElementById("appStatusBadge").textContent = appState.status;
+      return data;
+    }
+
+    document.getElementById("appForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("appMsg");
+      msgEl.textContent = "Saving...";
+      try {
+        const res = await saveApplication(appState.status === "Draft" ? "Draft" : appState.status);
+        msgEl.style.color = "#16a34a";
+        msgEl.textContent = res.message || "Saved!";
+      } catch (err) {
+        msgEl.style.color = "#dc2626";
+        msgEl.textContent = err.message;
+      }
+    });
+
+    function renderReview() {
+      collectFormData();
+      const docsHtml = appState.documents.length
+        ? appState.documents.map((d) => `<li><strong>${d.docType}:</strong> ${d.fileName}</li>`).join("")
+        : "<li>No documents attached</li>";
+
+      document.getElementById("reviewSummary").innerHTML = `
+        <p><strong>Student:</strong> ${appState.studentName} (${appState.userEmail})</p>
+        <p><strong>Target Country:</strong> ${appState.targetCountry || "-"}</p>
+        <p><strong>Program Level:</strong> ${appState.programLevel || "-"}</p>
+        <p><strong>Course Title:</strong> ${appState.courseTitle || "-"}</p>
+        <p><strong>Intake Term:</strong> ${appState.intakeTerm || "-"}</p>
+        <p><strong>Personal Statement:</strong> ${appState.personalStatement || "-"}</p>
+        <p style="margin-top:8px;"><strong>Documents (${appState.documents.length}):</strong></p>
+        <ul style="padding-left:20px;">${docsHtml}</ul>
+      `;
+
+      document.getElementById("adminFeedbackBox").innerHTML = appState.adminNote
+        ? `<div class="doc-item"><strong>Admin Note:</strong> <span>${appState.adminNote}</span></div>`
+        : "";
+    }
+
+    document.getElementById("finalSubmitBtn").addEventListener("click", async () => {
+      const msgEl = document.getElementById("reviewMsg");
+      msgEl.textContent = "Submitting application...";
+      try {
+        const res = await saveApplication("Submitted");
+        msgEl.style.color = "#16a34a";
+        msgEl.textContent = res.message || "Application submitted successfully!";
+      } catch (err) {
+        msgEl.style.color = "#dc2626";
+        msgEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("educonsult_user");
+      window.location.href = "login.html";
+    });
+
+    renderStudentInfo();
+    fetch(`/api/applications?email=${encodeURIComponent(user.email)}`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.data && res.data.length) {
+          appState = { ...appState, ...res.data[0] };
+        }
+        fillApplicationForm();
+        renderDocuments();
+      })
+      .catch(() => {
+        fillApplicationForm();
+        renderDocuments();
+      });
+  </script>
+</body>
+</html>

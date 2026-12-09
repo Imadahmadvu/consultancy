@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - EduConsult</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f1f5f9; color: #0f172a; padding: 24px; }
+    .container { max-width: 1150px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .stat-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; }
+    .stat-num { font-size: 28px; font-weight: 700; color: #2563eb; margin-top: 6px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 22px; margin-bottom: 22px; overflow-x: auto; }
+    h2 { font-size: 18px; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    select, input { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+    .btn { padding: 7px 12px; border: none; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .mini-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Admin Control Panel</h1>
+      <div style="display:flex; gap:10px;">
+        <a href="index.html" class="btn btn-primary" style="text-decoration:none;">Home</a>
+        <button type="button" id="logoutBtn" class="btn btn-danger">Logout</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div>Total Registered Users</div>
+        <div class="stat-num" id="usersCount">0</div>
+      </div>
+      <div class="stat-box">
+        <div>Total Applications</div>
+        <div class="stat-num" id="appsCount">0</div>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>All Submitted Applications</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Email</th>
+            <th>Country & Program</th>
+            <th>Course</th>
+            <th>Docs</th>
+            <th>Status</th>
+            <th>Admin Note</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="appsBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>All Registered Users</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Country</th>
+            <th>Study Interest</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const rawUser = localStorage.getItem("educonsult_user");
+    const currentUser = rawUser ? JSON.parse(rawUser) : null;
+
+    if (!currentUser || currentUser.role !== "admin") {
+      alert("Admin access required.");
+      window.location.href = "login.html";
+    }
+
+    async function loadAdminData() {
+      const res = await fetch("/api/admin/overview");
+      const data = await res.json();
+
+      document.getElementById("usersCount").textContent = data.usersCount || 0;
+      document.getElementById("appsCount").textContent = data.applicationsCount || 0;
+
+      const apps = data.applications || [];
+      document.getElementById("appsBody").innerHTML = apps.length
+        ? apps.map((app) => `
+            <tr>
+              <td><strong>${app.studentName}</strong></td>
+              <td>${app.userEmail}</td>
+              <td>${app.targetCountry} (${app.programLevel})</td>
+              <td>${app.courseTitle}</td>
+              <td>${(app.documents || []).length} file(s)</td>
+              <td>
+                <select id="status-${app._id}">
+                  ${["Draft", "Submitted", "Under Review", "Approved", "Rejected"]
+                    .map((st) => `<option value="${st}" ${app.status === st ? "selected" : ""}>${st}</option>`)
+                    .join("")}
+                </select>
+              </td>
+              <td><input type="text" id="note-${app._id}" value="${app.adminNote || ""}" placeholder="Add note..." /></td>
+              <td><button type="button" class="btn btn-primary" onclick="updateApp('${app._id}')">Update</button></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="8">No applications submitted yet.</td></tr>`;
+
+      const users = data.users || [];
+      document.getElementById("usersBody").innerHTML = users.length
+        ? users.map((u) => {
+            const imgTag = u.profilePhoto
+              ? `<img src="${u.profilePhoto}" class="mini-avatar" alt="${u.fullName}" />`
+              : "";
+            return `
+              <tr>
+                <td>${imgTag}<strong>${u.fullName}</strong></td>
+                <td>${u.email}</td>
+                <td>${u.phone || "-"}</td>
+                <td>${u.country || "-"}</td>
+                <td>${u.studyInterest || "-"}</td>
+                <td>${u.role || "student"}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="6">No registered users found.</td></tr>`;
+    }
+
+    window.updateApp = async function (id) {
+      const status = document.getElementById(`status-${id}`).value;
+      const adminNote = document.getElementById(`note-${id}`).value;
+      const res = await fetch("/api/applications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status, adminNote })
+      });
+      const out = await res.json();
+      alert(out.message || "Updated");
+      loadAdminData();
+    };
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("educonsult_user");
+      window.location.href = "login.html";
+    });
+
+    loadAdminData();
+  </script>
+</body>
+</html>
