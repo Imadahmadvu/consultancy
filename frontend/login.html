@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
+
 <body>
 
   <div class="bg-blur blur-1"></div>
@@ -57,74 +59,83 @@
       </button>
 
       <p class="register">Don't have an account? <a href="Register.html">Register Now</a></p>
-      
+
     </form>
   </div>
-<script>
-const toggle = document.getElementById('togglePass');
-const pass = document.getElementById('password');
-const loginForm = document.getElementById('inquiryForm');
-const submitBtn = document.getElementById('submitBtn');
-const msgBox = document.getElementById('msgBox');
+  <script>
+    const toggle = document.getElementById('togglePass');
+    const pass = document.getElementById('password');
+    const loginForm = document.getElementById('inquiryForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const msgBox = document.getElementById('msgBox');
 
-function showMsg(text, type) {
-  if (!msgBox) return;
-  msgBox.textContent = text;
-  msgBox.className = `msg-box ${type}`;
-}
-
-if (toggle && pass) {
-  toggle.addEventListener('click', () => {
-    const type = pass.type === 'password' ? 'text' : 'password';
-    pass.type = type;
-    toggle.classList.toggle('fa-eye');
-    toggle.classList.toggle('fa-eye-slash');
-  });
-}
-
-if (loginForm) {
-  loginForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const emailInput = loginForm.querySelector('input[type="email"]');
-    const email = emailInput ? emailInput.value.trim() : '';
-    const passwordValue = pass ? pass.value : '';
-
-    if (submitBtn) submitBtn.disabled = true;
-
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: passwordValue })
-      });
-
-      const result = await response.json();
-
-      if (response.ok) {
-        localStorage.setItem('educonsult_user', JSON.stringify(result.user));
-        showMsg(result.message || 'Login successful! Redirecting...', 'success');
-        setTimeout(() => {
-          window.location.href = 'index.html';
-        }, 1000);
-      } else {
-        showMsg(result.message || 'Invalid email or password.', 'error');
-      }
-    } catch (error) {
-      console.error('Login error:', error);
-      showMsg('Backend server se rabta nahi ho saka.', 'error');
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
+    function showMsg(text, type) {
+      if (!msgBox) return;
+      msgBox.textContent = text;
+      msgBox.className = `msg-box ${type}`;
     }
-  });
-};
-// const rawText = await response.text();
-// let result = {};
-// try {
-//   result = rawText ? JSON.parse(rawText) : {};
-// } catch {
-//   result = { message: rawText || 'Server error occurred.' };
-// }
-</script>
+
+    if (toggle && pass) {
+      toggle.addEventListener('click', () => {
+        const type = pass.type === 'password' ? 'text' : 'password';
+        pass.type = type;
+        toggle.classList.toggle('fa-eye');
+        toggle.classList.toggle('fa-eye-slash');
+      });
+    }
+
+    if (loginForm) {
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const emailInput = loginForm.querySelector('input[type="email"]');
+        const email = emailInput ? emailInput.value.trim() : '';
+        const passwordValue = pass ? pass.value : '';
+
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password: passwordValue })
+          });
+
+          const result = await response.json();
+
+          if (response.ok) {
+            localStorage.setItem('educonsult_user', JSON.stringify(result.user));
+          
+
+            const loggedInUser = result.user || {};
+            if (loggedInUser.role === "admin") {
+              window.location.href = "admin.html";
+            } else {
+              window.location.href = "dashboard.html";
+            }
+            showMsg(result.message || 'Login successful! Redirecting...', 'success');
+            setTimeout(() => {
+              window.location.href = 'index.html';
+            }, 1000);
+          } else {
+            showMsg(result.message || 'Invalid email or password.', 'error');
+          }
+        } catch (error) {
+          console.error('Login error:', error);
+          showMsg('Backend server se rabta nahi ho saka.', 'error');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    };
+    // const rawText = await response.text();
+    // let result = {};
+    // try {
+    //   result = rawText ? JSON.parse(rawText) : {};
+    // } catch {
+    //   result = { message: rawText || 'Server error occurred.' };
+    // }
+  </script>
 </body>
+
 </html>
