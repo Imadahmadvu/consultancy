@@ -44,7 +44,8 @@ module.exports = async (req, res) => {
         phone: user.phone,
         country: user.country,
         studyInterest: user.studyInterest,
-        profilePhoto: user.profilePhoto || ''
+        profilePhoto: user.profilePhoto || '',
+        role: user.role || 'student'
       }
     });
   } catch (error) {
