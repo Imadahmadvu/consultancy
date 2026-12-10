@@ -176,214 +176,284 @@
     </main>
   </div>
 
-  <script>
-    const rawUser = localStorage.getItem("educonsult_user");
-    let user = null;
-    try { user = rawUser ? JSON.parse(rawUser) : null; } catch {}
+ <script>
+  const rawUser = localStorage.getItem("educonsult_user");
+  let user = null;
+  try {
+    user = rawUser ? JSON.parse(rawUser) : null;
+  } catch {}
 
-    if (!user || !user.email) {
-      window.location.href = "login.html";
+  if (!user || !user.email) {
+    window.location.href = "login.html";
+  }
+
+  let appState = {
+    userEmail: user ? user.email : "",
+    studentName: user ? user.fullName || user.email.split("@")[0] : "",
+    phone: user ? user.phone || "" : "",
+    targetCountry: user ? user.country || "" : "",
+    preferredUniversity: "",
+    programLevel: "",
+    courseTitle: "",
+    intakeTerm: "",
+    previousQualification: "",
+    cgpaOrMarks: "",
+    englishTestScore: "",
+    budgetRange: "",
+    scholarshipNeeded: "No",
+    personalStatement: "",
+    documents: [],
+    status: "Draft",
+    adminNote: ""
+  };
+
+  const titles = {
+    info: "Student Information",
+    application: "Application",
+    documents: "Documents",
+    review: "Review Page"
+  };
+
+  document.querySelectorAll(".nav-btn[data-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+      document.getElementById("pageHeading").textContent = titles[tab];
+      if (tab === "review") renderReview();
+    });
+  });
+
+  function renderStudentInfo() {
+    const name = user.fullName || user.email.split("@")[0];
+    const avatarEl = document.getElementById("dashAvatar");
+    if (user.profilePhoto) {
+      avatarEl.innerHTML = `<img src="${user.profilePhoto}" alt="${name}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+    } else {
+      avatarEl.textContent = name.charAt(0).toUpperCase();
     }
+    document.getElementById("infoName").textContent = name;
+    document.getElementById("infoEmail").textContent = user.email;
+    document.getElementById("infoPhone").textContent = user.phone || "Not provided";
+    document.getElementById("infoCountry").textContent = user.country || "Not selected";
+    document.getElementById("infoInterest").textContent = user.studyInterest || "Not selected";
+    document.getElementById("infoRole").textContent = user.role || "student";
+    document.getElementById("statusLine").textContent = `Logged in as ${user.email}`;
+  }
 
-    let appState = {
+  function fillApplicationForm() {
+    const setVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val || "";
+    };
+
+    setVal("targetCountry", appState.targetCountry);
+    setVal("preferredUniversity", appState.preferredUniversity);
+    setVal("programLevel", appState.programLevel);
+    setVal("courseTitle", appState.courseTitle);
+    setVal("intakeTerm", appState.intakeTerm);
+    setVal("previousQualification", appState.previousQualification);
+    setVal("cgpaOrMarks", appState.cgpaOrMarks);
+    setVal("englishTestScore", appState.englishTestScore);
+    setVal("budgetRange", appState.budgetRange);
+    setVal("scholarshipNeeded", appState.scholarshipNeeded || "No");
+    setVal("personalStatement", appState.personalStatement);
+    document.getElementById("appStatusBadge").textContent = appState.status || "Draft";
+  }
+
+  function renderDocuments() {
+    const docList = document.getElementById("docList");
+    if (!appState.documents.length) {
+      docList.innerHTML = `<p style="color:#64748b;">No documents attached yet.</p>`;
+      return;
+    }
+    docList.innerHTML = appState.documents
+      .map(
+        (doc, idx) => `
+          <div class="doc-item">
+            <div>
+              <strong>${doc.docType}:</strong> <span>${doc.fileName}</span>
+              ${doc.notes ? `<div style="font-size:12px; color:#64748b; margin-top:2px;">Note: ${doc.notes}</div>` : ""}
+            </div>
+            <div style="display:flex; gap:8px;">
+              <a href="${doc.fileData}" download="${doc.fileName}" class="btn btn-primary" style="text-decoration:none; padding:6px 10px; font-size:12px;">Download</a>
+              <button type="button" class="btn btn-danger" style="padding:6px 10px; font-size:12px;" onclick="removeDoc(${idx})">Remove</button>
+            </div>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  window.removeDoc = function (idx) {
+    appState.documents.splice(idx, 1);
+    renderDocuments();
+  };
+
+  const clearAllDocsBtn = document.getElementById("clearAllDocsBtn");
+  if (clearAllDocsBtn) {
+    clearAllDocsBtn.addEventListener("click", () => {
+      if (!appState.documents.length) return;
+      appState.documents = [];
+      renderDocuments();
+    });
+  }
+
+  document.getElementById("docFileInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 1800000) {
+      alert("Please select a file smaller than 1.8 MB.");
+      e.target.value = "";
+      return;
+    }
+    const docType = document.getElementById("docType").value;
+    const notes = document.getElementById("docNote")?.value.trim() || "";
+    const reader = new FileReader();
+    reader.onload = () => {
+      appState.documents.push({
+        docType,
+        fileName: file.name,
+        fileData: reader.result,
+        notes
+      });
+      const noteInput = document.getElementById("docNote");
+      if (noteInput) noteInput.value = "";
+      e.target.value = "";
+      renderDocuments();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function collectFormData() {
+    const getVal = (id) => {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : "";
+    };
+
+    appState.targetCountry = getVal("targetCountry");
+    appState.preferredUniversity = getVal("preferredUniversity");
+    appState.programLevel = getVal("programLevel");
+    appState.courseTitle = getVal("courseTitle");
+    appState.intakeTerm = getVal("intakeTerm");
+    appState.previousQualification = getVal("previousQualification");
+    appState.cgpaOrMarks = getVal("cgpaOrMarks");
+    appState.englishTestScore = getVal("englishTestScore");
+    appState.budgetRange = getVal("budgetRange");
+    appState.scholarshipNeeded = getVal("scholarshipNeeded") || "No";
+    appState.personalStatement = getVal("personalStatement");
+  }
+
+  async function saveApplication(nextStatus) {
+    collectFormData();
+    const payload = {
+      ...appState,
       userEmail: user.email,
       studentName: user.fullName || user.email.split("@")[0],
       phone: user.phone || "",
-      targetCountry: user.country || "",
-      programLevel: "",
-      courseTitle: "",
-      intakeTerm: "",
-      personalStatement: "",
-      documents: [],
-      status: "Draft",
-      adminNote: ""
+      status: nextStatus
     };
-
-    const titles = {
-      info: "Student Information",
-      application: "Application",
-      documents: "Documents",
-      review: "Review Page"
-    };
-
-    document.querySelectorAll(".nav-btn[data-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
-        document.getElementById(`tab-${tab}`).classList.remove("hidden");
-        document.getElementById("pageHeading").textContent = titles[tab];
-        if (tab === "review") renderReview();
-      });
+    const res = await fetch("/api/applications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
     });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "Failed to save application.");
+    appState = {
+      ...appState,
+      ...data.data,
+      documents: Array.isArray(data.data?.documents) ? data.data.documents : appState.documents
+    };
+    document.getElementById("appStatusBadge").textContent = appState.status;
+    return data;
+  }
 
-    function renderStudentInfo() {
-      const name = user.fullName || user.email.split("@")[0];
-      const avatarEl = document.getElementById("dashAvatar");
-      if (user.profilePhoto) {
-        avatarEl.innerHTML = `<img src="${user.profilePhoto}" alt="${name}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
-      } else {
-        avatarEl.textContent = name.charAt(0).toUpperCase();
+  document.getElementById("appForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById("appMsg");
+    msgEl.textContent = "Saving...";
+    try {
+      const res = await saveApplication(appState.status === "Draft" ? "Draft" : appState.status);
+      msgEl.style.color = "#16a34a";
+      msgEl.textContent = res.message || "Saved!";
+    } catch (err) {
+      msgEl.style.color = "#dc2626";
+      msgEl.textContent = err.message;
+    }
+  });
+
+  function renderReview() {
+    collectFormData();
+    const docsHtml = appState.documents.length
+      ? appState.documents
+          .map(
+            (d) =>
+              `<li><strong>${d.docType}:</strong> ${d.fileName}${d.notes ? ` <em>(${d.notes})</em>` : ""}</li>`
+          )
+          .join("")
+      : "<li>No documents attached</li>";
+
+    document.getElementById("reviewSummary").innerHTML = `
+      <p><strong>Student:</strong> ${appState.studentName} (${appState.userEmail})</p>
+      <p><strong>Target Country:</strong> ${appState.targetCountry || "-"}</p>
+      <p><strong>Preferred University:</strong> ${appState.preferredUniversity || "-"}</p>
+      <p><strong>Program Level:</strong> ${appState.programLevel || "-"}</p>
+      <p><strong>Course Title:</strong> ${appState.courseTitle || "-"}</p>
+      <p><strong>Intake Term:</strong> ${appState.intakeTerm || "-"}</p>
+      <p><strong>Last Qualification:</strong> ${appState.previousQualification || "-"}</p>
+      <p><strong>CGPA / Marks:</strong> ${appState.cgpaOrMarks || "-"}</p>
+      <p><strong>English Test Score:</strong> ${appState.englishTestScore || "-"}</p>
+      <p><strong>Budget Range:</strong> ${appState.budgetRange || "-"}</p>
+      <p><strong>Scholarship Needed:</strong> ${appState.scholarshipNeeded || "No"}</p>
+      <p><strong>Personal Statement:</strong> ${appState.personalStatement || "-"}</p>
+      <p style="margin-top:8px;"><strong>Documents (${appState.documents.length}):</strong></p>
+      <ul style="padding-left:20px;">${docsHtml}</ul>
+    `;
+
+    document.getElementById("adminFeedbackBox").innerHTML = appState.adminNote
+      ? `<div class="doc-item"><strong>Admin Note:</strong> <span>${appState.adminNote}</span></div>`
+      : "";
+  }
+
+  document.getElementById("finalSubmitBtn").addEventListener("click", async () => {
+    const msgEl = document.getElementById("reviewMsg");
+    msgEl.textContent = "Submitting application...";
+    try {
+      const res = await saveApplication("Submitted");
+      msgEl.style.color = "#16a34a";
+      msgEl.textContent = res.message || "Application submitted successfully!";
+    } catch (err) {
+      msgEl.style.color = "#dc2626";
+      msgEl.textContent = err.message;
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    localStorage.removeItem("educonsult_user");
+    window.location.href = "login.html";
+  });
+
+  renderStudentInfo();
+  fetch(`/api/applications?email=${encodeURIComponent(user.email)}`)
+    .then((r) => r.json())
+    .then((res) => {
+      if (res.data && res.data.length) {
+        appState = {
+          ...appState,
+          ...res.data[0],
+          documents: Array.isArray(res.data[0].documents) ? res.data[0].documents : []
+        };
       }
-      document.getElementById("infoName").textContent = name;
-      document.getElementById("infoEmail").textContent = user.email;
-      document.getElementById("infoPhone").textContent = user.phone || "Not provided";
-      document.getElementById("infoCountry").textContent = user.country || "Not selected";
-      document.getElementById("infoInterest").textContent = user.studyInterest || "Not selected";
-      document.getElementById("infoRole").textContent = user.role || "student";
-      document.getElementById("statusLine").textContent = `Logged in as ${user.email}`;
-    }
-
-    function fillApplicationForm() {
-      document.getElementById("targetCountry").value = appState.targetCountry || "";
-      document.getElementById("programLevel").value = appState.programLevel || "";
-      document.getElementById("courseTitle").value = appState.courseTitle || "";
-      document.getElementById("intakeTerm").value = appState.intakeTerm || "";
-      document.getElementById("personalStatement").value = appState.personalStatement || "";
-      document.getElementById("appStatusBadge").textContent = appState.status || "Draft";
-    }
-
-    function renderDocuments() {
-      const docList = document.getElementById("docList");
-      if (!appState.documents.length) {
-        docList.innerHTML = `<p style="color:#64748b;">No documents attached yet.</p>`;
-        return;
-      }
-      docList.innerHTML = appState.documents
-        .map((doc, idx) => `
-          <div class="doc-item">
-            <div><strong>${doc.docType}:</strong> <span>${doc.fileName}</span></div>
-            <button type="button" class="btn btn-danger" onclick="removeDoc(${idx})">Remove</button>
-          </div>
-        `)
-        .join("");
-    }
-
-    window.removeDoc = function (idx) {
-      appState.documents.splice(idx, 1);
+      fillApplicationForm();
       renderDocuments();
-    };
-
-    document.getElementById("docFileInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      if (file.size > 1800000) {
-        alert("Please select a file smaller than 1.8 MB.");
-        e.target.value = "";
-        return;
-      }
-      const docType = document.getElementById("docType").value;
-      const reader = new FileReader();
-      reader.onload = () => {
-        appState.documents.push({
-          docType,
-          fileName: file.name,
-          fileData: reader.result
-        });
-        e.target.value = "";
-        renderDocuments();
-      };
-      reader.readAsDataURL(file);
+    })
+    .catch(() => {
+      fillApplicationForm();
+      renderDocuments();
     });
-
-    function collectFormData() {
-      appState.targetCountry = document.getElementById("targetCountry").value.trim();
-      appState.programLevel = document.getElementById("programLevel").value.trim();
-      appState.courseTitle = document.getElementById("courseTitle").value.trim();
-      appState.intakeTerm = document.getElementById("intakeTerm").value.trim();
-      appState.personalStatement = document.getElementById("personalStatement").value.trim();
-    }
-
-    async function saveApplication(nextStatus) {
-      collectFormData();
-      const payload = {
-        ...appState,
-        userEmail: user.email,
-        studentName: user.fullName || user.email.split("@")[0],
-        phone: user.phone || "",
-        status: nextStatus
-      };
-      const res = await fetch("/api/applications", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed to save application.");
-      appState = { ...appState, ...data.data };
-      document.getElementById("appStatusBadge").textContent = appState.status;
-      return data;
-    }
-
-    document.getElementById("appForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const msgEl = document.getElementById("appMsg");
-      msgEl.textContent = "Saving...";
-      try {
-        const res = await saveApplication(appState.status === "Draft" ? "Draft" : appState.status);
-        msgEl.style.color = "#16a34a";
-        msgEl.textContent = res.message || "Saved!";
-      } catch (err) {
-        msgEl.style.color = "#dc2626";
-        msgEl.textContent = err.message;
-      }
-    });
-
-    function renderReview() {
-      collectFormData();
-      const docsHtml = appState.documents.length
-        ? appState.documents.map((d) => `<li><strong>${d.docType}:</strong> ${d.fileName}</li>`).join("")
-        : "<li>No documents attached</li>";
-
-      document.getElementById("reviewSummary").innerHTML = `
-        <p><strong>Student:</strong> ${appState.studentName} (${appState.userEmail})</p>
-        <p><strong>Target Country:</strong> ${appState.targetCountry || "-"}</p>
-        <p><strong>Program Level:</strong> ${appState.programLevel || "-"}</p>
-        <p><strong>Course Title:</strong> ${appState.courseTitle || "-"}</p>
-        <p><strong>Intake Term:</strong> ${appState.intakeTerm || "-"}</p>
-        <p><strong>Personal Statement:</strong> ${appState.personalStatement || "-"}</p>
-        <p style="margin-top:8px;"><strong>Documents (${appState.documents.length}):</strong></p>
-        <ul style="padding-left:20px;">${docsHtml}</ul>
-      `;
-
-      document.getElementById("adminFeedbackBox").innerHTML = appState.adminNote
-        ? `<div class="doc-item"><strong>Admin Note:</strong> <span>${appState.adminNote}</span></div>`
-        : "";
-    }
-
-    document.getElementById("finalSubmitBtn").addEventListener("click", async () => {
-      const msgEl = document.getElementById("reviewMsg");
-      msgEl.textContent = "Submitting application...";
-      try {
-        const res = await saveApplication("Submitted");
-        msgEl.style.color = "#16a34a";
-        msgEl.textContent = res.message || "Application submitted successfully!";
-      } catch (err) {
-        msgEl.style.color = "#dc2626";
-        msgEl.textContent = err.message;
-      }
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      localStorage.removeItem("educonsult_user");
-      window.location.href = "login.html";
-    });
-
-    renderStudentInfo();
-    fetch(`/api/applications?email=${encodeURIComponent(user.email)}`)
-      .then((r) => r.json())
-      .then((res) => {
-        if (res.data && res.data.length) {
-          appState = { ...appState, ...res.data[0] };
-        }
-        fillApplicationForm();
-        renderDocuments();
-      })
-      .catch(() => {
-        fillApplicationForm();
-        renderDocuments();
-      });
-  </script>
+</script>
 </body>
 </html>

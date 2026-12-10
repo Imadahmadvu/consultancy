@@ -26,14 +26,19 @@ module.exports = async (req, res) => {
         studentName,
         phone,
         targetCountry,
+        preferredUniversity,
         programLevel,
         courseTitle,
         intakeTerm,
+        previousQualification,
+        cgpaOrMarks,
+        englishTestScore,
+        budgetRange,
+        scholarshipNeeded,
         personalStatement,
         documents,
         status
       } = req.body || {};
-
       if (!userEmail || !studentName || !targetCountry || !programLevel || !courseTitle) {
         return res.status(400).json({
           message: 'Email, student name, target country, program level, and course title are required.'

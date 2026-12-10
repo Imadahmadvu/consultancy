@@ -4,7 +4,8 @@ const documentSchema = new mongoose.Schema(
   {
     docType: { type: String, required: true },
     fileName: { type: String, required: true },
-    fileData: { type: String, required: true }
+    fileData: { type: String, required: true },
+    notes: { type: String, default: '' }
   },
   { _id: false }
 );
@@ -15,9 +16,15 @@ const applicationSchema = new mongoose.Schema(
     studentName: { type: String, required: true, trim: true },
     phone: { type: String, default: '' },
     targetCountry: { type: String, required: true, trim: true },
+    preferredUniversity: { type: String, default: '' },
     programLevel: { type: String, required: true, trim: true },
     courseTitle: { type: String, required: true, trim: true },
     intakeTerm: { type: String, default: '' },
+    previousQualification: { type: String, default: '' },
+    cgpaOrMarks: { type: String, default: '' },
+    englishTestScore: { type: String, default: '' },
+    budgetRange: { type: String, default: '' },
+    scholarshipNeeded: { type: String, default: 'No' },
     personalStatement: { type: String, default: '' },
     documents: { type: [documentSchema], default: [] },
     status: {
