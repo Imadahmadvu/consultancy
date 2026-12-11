@@ -115,6 +115,13 @@
               <input type="text" id="targetCountry" placeholder="e.g. UK, Canada, Germany" required />
             </div>
             <div class="field">
+              <label>Preferred University / Institute</label>
+              <input type="text" id="preferredUniversity" placeholder="e.g. University of Manchester" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
               <label>Program Level *</label>
               <select id="programLevel" required>
                 <option value="">Select Level</option>
@@ -123,17 +130,49 @@
                 <option value="PhD">PhD</option>
               </select>
             </div>
-          </div>
-          <div class="grid-2">
             <div class="field">
               <label>Course / Degree Title *</label>
               <input type="text" id="courseTitle" placeholder="e.g. MSc Data Science" required />
             </div>
+          </div>
+
+          <div class="grid-2">
             <div class="field">
               <label>Intake Term</label>
               <input type="text" id="intakeTerm" placeholder="e.g. Fall 2027" />
             </div>
+            <div class="field">
+              <label>Last Qualification</label>
+              <input type="text" id="previousQualification" placeholder="e.g. BS Computer Science / Intermediate" />
+            </div>
           </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>CGPA / Marks / Percentage</label>
+              <input type="text" id="cgpaOrMarks" placeholder="e.g. 3.45 / 4.0 or 82%" />
+            </div>
+            <div class="field">
+              <label>English Test Score (IELTS / PTE / Duolingo)</label>
+              <input type="text" id="englishTestScore" placeholder="e.g. IELTS 6.5 (no band < 6.0)" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Estimated Budget Range</label>
+              <input type="text" id="budgetRange" placeholder="e.g. $15,000 - $25,000 / year" />
+            </div>
+            <div class="field">
+              <label>Scholarship Required?</label>
+              <select id="scholarshipNeeded">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+                <option value="Partial / Merit-based">Partial / Merit-based</option>
+              </select>
+            </div>
+          </div>
+
           <div class="field">
             <label>Personal Statement / Notes</label>
             <textarea id="personalStatement" rows="4" placeholder="Write a brief summary of your academic background and goals..."></textarea>
